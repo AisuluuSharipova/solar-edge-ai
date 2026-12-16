@@ -1,0 +1,6 @@
+Solar edge-AI soil node (ESP32-C3) - Wokwi simulation
+--- cycle 1 | sample 3 ---
+soil T [C] 10/30/60 cm : 17.1 13.8 12.8  (dataset: [17.1, 13.8, 12.8])
+predicted  N=3.40 g/kg  P2O5=54 mg/kg  K2O=141 mg/kg  moisture=0.187
+true       N=3.89 g/kg  P2O5=37 mg/kg  K2O=128 mg/kg  moisture=0.200
+measure 5 ms | inference 2 ms | packet 32 bytes 68b95940f9b0564209270d43cc903f3ecdcc8841cdcc5c41cdcc4c4105000200 | radio: not simulated (printed only)

@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "author": "Aisuluu Sharipova",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-c3-devkitm-1", "id": "esp", "top": 0, "left": 0, "attrs": { "env": "micropython-20260406-v1.28.0" } },
+    { "type": "wokwi-ds18b20", "id": "t10", "top": -120, "left": 170, "attrs": { "temperature": "19.8" } },
+    { "type": "wokwi-ds18b20", "id": "t30", "top": -120, "left": 260, "attrs": { "temperature": "16.3" } },
+    { "type": "wokwi-ds18b20", "id": "t60", "top": -120, "left": 350, "attrs": { "temperature": "15.3" } },
+    { "type": "wokwi-potentiometer", "id": "sel", "top": 160, "left": 200, "attrs": {} },
+    { "type": "wokwi-led", "id": "led", "top": -110, "left": -110, "attrs": { "color": "green" } },
+    { "type": "wokwi-resistor", "id": "r1", "top": -20, "left": -130, "rotate": 90, "attrs": { "value": "220" } }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "t10:VCC", "esp:3V3.1", "red", [] ],
+    [ "t10:GND", "esp:GND.1", "black", [] ],
+    [ "t10:DQ", "esp:4", "blue", [] ],
+    [ "t30:VCC", "esp:3V3.1", "red", [] ],
+    [ "t30:GND", "esp:GND.1", "black", [] ],
+    [ "t30:DQ", "esp:5", "blue", [] ],
+    [ "t60:VCC", "esp:3V3.1", "red", [] ],
+    [ "t60:GND", "esp:GND.1", "black", [] ],
+    [ "t60:DQ", "esp:6", "blue", [] ],
+    [ "sel:VCC", "esp:3V3.1", "red", [] ],
+    [ "sel:GND", "esp:GND.1", "black", [] ],
+    [ "sel:SIG", "esp:2", "green", [] ],
+    [ "esp:7", "r1:1", "green", [] ],
+    [ "r1:2", "led:A", "green", [] ],
+    [ "led:C", "esp:GND.1", "black", [] ]
+  ],
+  "dependencies": {}
+}

@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soil node dashboard</title>
+<meta name="claude:search" content="A live farm dashboard for a solar-powered soil probe: it shows predicted nitrogen, phosphorus, potassium and moisture at three depths, soil temperature, alerts and energy use, updating hour by hour through a simulated growing season. The viewer can pick a field, irrigate, start a heatwave or raise salinity and watch how the on-device neural network responds. It looks like an agronomy monitoring console with a soil cross-section and trend charts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f1e8,#17120e);--ink:light-dark(#241911,#efe6d8);--mute:light-dark(#6b5a4b,#b4a493);
+--card:light-dark(#fffdf8,#221a14);--line:light-dark(#e2d6c4,#3a2d22);
+--soil:#2e1f15;--soil2:#4a3222;--sand:#efe6d8;--leaf:#3f8f3a;--leaf2:#cfe8c2;--warn:#e2701b;--bad:#d23c22;--water:#2f7fc1}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Archivo,Inter,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--soil);color:var(--sand)}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-block:18px}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.05;margin:0;font-weight:800}
+.sub{color:#cdbba5;font-size:15px;margin-top:6px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+select,button,input[type=range]{font:inherit;font-size:16px}
+select,button{min-height:44px;border-radius:10px;border:1px solid #6d5240;background:#3d2a1d;color:var(--sand);padding:0 14px;cursor:pointer}
+button.on{background:var(--leaf);border-color:var(--leaf);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #9bd18f;outline-offset:2px}
+.clock{font-family:Archivo,sans-serif;font-size:22px;font-weight:700;min-width:11ch}
+.hero{background:var(--soil);color:var(--sand);padding-bottom:28px}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+#profile{width:100%;height:auto;display:block;border-radius:14px}
+.reads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.read{background:#3a281b;border-radius:14px;padding:16px 18px}
+.read .k{font-size:14px;color:#cdbba5}
+.read .big{font-size:clamp(34px,5vw,48px);font-weight:800;line-height:1.05;margin:4px 0}
+.read .big small{font-size:16px;font-weight:600;color:#cdbba5;margin-left:4px}
+.read .lab{font-size:14px;color:#cdbba5}
+.badge{display:inline-block;font-size:13px;font-weight:600;border-radius:999px;padding:2px 10px;margin-top:6px;background:#57412f;color:var(--sand)}
+.badge.ok{background:var(--leaf);color:#fff}.badge.warn{background:var(--warn);color:#fff}.badge.bad{background:var(--bad);color:#fff}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.acts label{display:flex;gap:10px;align-items:center;font-size:15px;color:#cdbba5;flex:1 1 260px}
+input[type=range]{flex:1;accent-color:var(--leaf);min-height:44px}
+.note{font-size:13px;color:#b9a690;margin-top:10px}
+main{padding-block:28px}
+h2{font-size:clamp(22px,3vw,30px);line-height:1.1;margin:0 0 12px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media(max-width:860px){.cards{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h3{margin:0 0 4px;font-size:17px}
+.card .cap{font-size:14px;color:var(--mute);margin-bottom:8px}
+svg.chart{width:100%;height:220px;display:block}
+.key{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute)}
+.key i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px}
+#alerts{list-style:none;margin:0;padding:0;max-height:300px;overflow:auto}
+#alerts li{padding:9px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;font-size:15px}
+#alerts li b{font-weight:600}
+#alerts .t{color:var(--mute);font-size:14px}
+#alerts .bad b{color:var(--bad)}#alerts .warn b{color:var(--warn)}#alerts .ok b{color:var(--leaf)}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;border-top:2px solid var(--ink);margin-top:8px}
+@media(max-width:700px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fig{padding-top:12px}.fig .big{font-size:30px;font-weight:800;line-height:1.1}.fig .k{font-size:14px;color:var(--mute)}
+.bar{height:12px;border-radius:6px;background:var(--line);margin:6px 0 2px;overflow:hidden}.bar span{display:block;height:100%;border-radius:6px}
+code.pk{font-size:13px;overflow-wrap:anywhere;color:var(--mute)}
+section{margin-top:28px}
+footer{border-top:1px solid var(--line);padding-block:20px 40px;font-size:14px;color:var(--mute)}
+footer a{color:inherit}
+@media(max-width:520px){.read .big{font-size:30px}.read{padding:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+  <div><h1>Soil node dashboard</h1>
+  <div class="sub">Solar ESP32-C3 probe · impedance at 10, 30, 60 cm · INT8 neural network on the node · Bishkek growing season</div></div>
+  <div class="ctl">
+    <select id="field" aria-label="Field (soil profile)"></select>
+    <button id="play" class="on" aria-label="Pause or play">Pause</button>
+    <button id="speed" aria-label="Simulation speed">1 h / s</button>
+    <span class="clock" id="clock"></span>
+  </div>
+</div></header>
+
+<div class="hero"><div class="wrap grid">
+  <div>
+    <svg id="profile" viewBox="0 0 560 420" role="img" aria-label="Soil cross-section with the probe and readings at three depths"></svg>
+  </div>
+  <div>
+    <div class="reads" id="reads"></div>
+    <div class="acts">
+      <button id="irrigate">Irrigate 30 mm</button>
+      <button id="heat" aria-pressed="false">Heatwave +8 °C</button>
+      <label for="ece">Salinity <input type="range" id="ece" min="0.2" max="15" step="0.1"><span id="ecev"></span></label>
+    </div>
+    <div class="note">Big number: prediction made on the node from the impedance spectrum. “Lab” is the reference value of this WoSIS profile. Try the heatwave (temperature compensation) and salinity above 8 dS/m (where the model loses nitrogen).</div>
+  </div>
+</div></div>
+
+<main class="wrap">
+  <h2 id="headline">Live measurements, one cycle per simulated hour</h2>
+  <div class="cards">
+    <div class="card"><h3>Total nitrogen, last 7 days</h3><div class="cap">g/kg · prediction vs lab value</div>
+      <svg class="chart" id="cN"></svg>
+      <div class="key"><span><i style="background:var(--leaf);opacity:.45"></i>Each hourly prediction</span><span><i style="background:var(--leaf);height:4px"></i>24-hour average</span><span><i style="background:var(--ink)"></i>Lab value</span><span><i style="background:var(--warn)"></i>Soil T at 10 cm (right scale)</span></div></div>
+    <div class="card"><h3>Root-zone moisture, last 7 days</h3><div class="cap">m³/m³ · prediction vs true, irrigation marked</div>
+      <svg class="chart" id="cM"></svg>
+      <div class="key"><span><i style="background:var(--water)"></i>Predicted on the node</span><span><i style="background:var(--ink)"></i>True</span></div></div>
+  </div>
+
+  <section class="cards">
+    <div class="card"><h3>Alerts for the farmer</h3><div class="cap">Raised by the gateway from each 32-byte packet</div><ul id="alerts"></ul></div>
+    <div class="card"><h3>Node and energy</h3><div class="cap">Energy per cycle from the project's energy model</div>
+      <div id="energy"></div>
+      <div class="cap" style="margin-top:12px">Last ESP-NOW packet (32 bytes: N, P₂O₅, K₂O, θ, T10, T30, T60, cycle, battery mV)</div>
+      <code class="pk" id="packet"></code></div>
+  </section>
+
+  <section>
+    <div class="figs" id="figs"></div>
+  </section>
+</main>
+
+<footer class="wrap">
+  Soil profiles: <a href="https://www.isric.org/explore/wosis">ISRIC WoSIS</a> (real CIS profiles; P₂O₅ and K₂O from pedotransfer rules matched to GOST 26205-91).
+  Weather: <a href="https://re.jrc.ec.europa.eu/pvg_tools/en/">PVGIS</a> typical year for Bishkek (42.87° N, 74.59° E), May–September.
+  Impedance spectra are simulated in the browser with the same equivalent-circuit model as the project notebook; the INT8 network and its weights are the ones flashed to the ESP32-C3 in the Wokwi project.
+  Project by Aisuluu Sharipova · Precision Agriculture &amp; Environmental Sensing.
+</footer>
+
+<script>/*CORE*/</script>
+<script>const DATA = /*DATA*/;</script>
+<script>
+{
+const M = DATA.model, W = DATA.weather, FIELDS = DATA.fields, DEPTHS = [10, 30, 60];
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let seed = 12345;
+const uni = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const gauss = () => { let s = 0; for (let i = 0; i < 6; i++) s += uni(); return (s - 3) * 1.414; };
+
+// Machigin classes (GOST 26205-91), mg/kg
+const pClass = v => v < 10 ? ["very low","bad"] : v < 15 ? ["low","warn"] : v < 30 ? ["medium","ok"] : v < 45 ? ["elevated","ok"] : v < 60 ? ["high","ok"] : ["very high","ok"];
+const kClass = v => v < 100 ? ["very low","bad"] : v < 200 ? ["low","warn"] : v < 300 ? ["medium","ok"] : v < 400 ? ["elevated","ok"] : v < 600 ? ["high","ok"] : ["very high","ok"];
+const nClass = v => v < 1 ? ["low","warn"] : v < 2.5 ? ["medium","ok"] : ["high","ok"];
+
+let field, st, hist, alerts, active, timer = null, playing = true, speed = 1, cycles = 0;
+const START = 24 * 61;                       // 1 July (season array starts 1 May)
+
+FIELDS.forEach((f, k) => $("field").insertAdjacentHTML("beforeend",
+  `<option value="${k}">${esc(f.country)} · N ${f.N.toFixed(2)} g/kg · profile ${f.id}</option>`));
+
+function reset(k) {
+  field = FIELDS[k];
+  st = {i: START, dryFrom: 0, wet: 0.85, fmin: 0.01, heat: 0, ece: field.ece ?? 1.0, irr: []};
+  hist = []; alerts = []; active = {}; cycles = 0;
+  $("ece").value = st.ece; $("ecev").textContent = st.ece.toFixed(1) + " dS/m";
+  $("alerts").innerHTML = "";
+  for (let n = 0; n < 72; n++) step(false);   // 3 days of history before the user arrives
+  render();
+}
+
+function dateOf(i) {                          // PVGIS hours are UTC; Bishkek is UTC+6
+  const d = new Date(Date.UTC(2025, 0, 1) + (W.start + i + 6) * 3600e3);
+  return `${MON[d.getUTCMonth()]} ${d.getUTCDate()}, ${String(d.getUTCHours()).padStart(2, "0")}:00`;
+}
+
+function step(draw = true) {
+  const i = st.i % W.Ta.length;
+  // soil drying: evapotranspiration grows with sun and heat
+  st.wet = Math.max(0, st.wet - (0.0012 + 0.000006 * W.ghi[i] + 0.00018 * Math.max(W.Ta[i] + st.heat - 15, 0)));
+  if (active.dry && st.i - st.dryFrom >= 12) {     // farmer reacts to the alert: drip irrigation 30 mm
+    st.wet = Math.min(1.05, st.wet + 0.6); st.irr.push(st.i);
+    alerts.unshift({t: dateOf(st.i), level: "ok", text: "Drip irrigation 30 mm applied after the alert"});
+  }
+  const T = DEPTHS.map((z, j) => CORE.soilTemp(W, z, i) + st.heat * [1, 0.7, 0.45][j]);
+  const r = CORE.cycle(M, field, {wet: st.wet, fmin: st.fmin, T, ece: st.ece}, gauss);
+  const p = r.pred;
+  const rec = {i: st.i, N: Math.max(0, p[0]), P: Math.max(0, p[1]), K: Math.max(0, p[2]), th: Math.max(0, p[3]),
+               thTrue: r.moisture, T, ece: st.ece, irr: st.irr.includes(st.i)};
+  hist.push(rec); if (hist.length > 168) hist.shift();
+  const w = hist.slice(-24); rec.N24 = w.reduce((a, h) => a + h.N, 0) / w.length;
+  cycles += 4;                                 // node measures every 15 min
+  checkAlerts(rec);
+  st.i++;
+  if (draw) render();
+}
+
+function setAlert(key, on, level, text, rec) {
+  if (on && !active[key]) { alerts.unshift({t: dateOf(rec.i), level, text}); if (key === "dry") st.dryFrom = rec.i; }
+  if (!on && active[key]) alerts.unshift({t: dateOf(rec.i), level: "ok", text: "Cleared: " + text.split(":")[0].toLowerCase()});
+  active[key] = on;
+  if (alerts.length > 40) alerts.pop();
+}
+function checkAlerts(r) {
+  const d = field.d[0], wp = 0.03 + 0.004 * d.clay + 0.001 * d.oc, fc = 0.12 + 0.0055 * d.clay + 0.002 * d.oc;
+  const aw = (r.th - wp) / (fc - wp);
+  setAlert("dry", aw < (active.dry ? 0.45 : 0.35), "warn", `Irrigate: root zone at ${Math.round(Math.max(aw, 0) * 100)} % of available water`, r);
+  setAlert("salt", r.ece > 8, "bad", `Saline soil: ECe ${r.ece.toFixed(1)} dS/m, nitrogen estimate unreliable above 8 dS/m`, r);
+  setAlert("hot", r.T[0] > (active.hot ? 29 : 30), "warn", `Hot topsoil: ${r.T[0].toFixed(1)} °C at 10 cm, nitrogen estimate less certain`, r);
+  setAlert("lowN", r.N < (active.lowN ? 1.1 : 1.0), "warn", `Low nitrogen: ${r.N.toFixed(2)} g/kg total N, plan N fertiliser`, r);
+  setAlert("lowK", r.K < (active.lowK ? 210 : 200), "warn", `Low potassium: ${Math.round(r.K)} mg/kg K₂O (Machigin class “low”)`, r);
+}
+
+function render() {
+  const r = hist[hist.length - 1];
+  $("clock").textContent = dateOf(r.i);
+  const tiles = [
+    ["Total nitrogen", r.N.toFixed(2), "g/kg", field.N.toFixed(2), nClass(r.N)],
+    ["Phosphorus P₂O₅", Math.round(r.P), "mg/kg", Math.round(field.P), pClass(r.P)],
+    ["Potassium K₂O", Math.round(r.K), "mg/kg", Math.round(field.K), kClass(r.K)],
+    ["Moisture θ", r.th.toFixed(3), "m³/m³", r.thTrue.toFixed(3), null]];
+  const labName = k => k === 3 ? "True" : "Lab";
+  $("reads").innerHTML = tiles.map(([k, v, u, lab, c], n) => `<div class="read"><div class="k">${k}</div>
+    <div class="big">${v}<small>${u}</small></div><div class="lab">${labName(n)} ${lab} ${u}</div>
+    ${c ? `<span class="badge ${c[1]}">${c[0]}</span>` : `<span class="badge">root zone 10–60 cm</span>`}</div>`).join("");
+  drawProfile(r);
+  drawChart($("cN"), [{k: "N", c: "var(--leaf)", thin: true}, {k: "N24", c: "var(--leaf)", dots: true, wide: true}, {v: field.N, c: "var(--ink)", dash: true}], {right: "T0"});
+  drawChart($("cM"), [{k: "th", c: "var(--water)", dots: true}, {k: "thTrue", c: "var(--ink)", dash: true}], {irr: true});
+  $("alerts").innerHTML = alerts.map(a => `<li class="${a.level}"><span class="t">${esc(a.t)}</span><b>${esc(a.text)}</b></li>`).join("")
+    || `<li><span class="t">${esc(dateOf(r.i))}</span><span>No alerts. Soil within normal ranges.</span></li>`;
+  const eEdge = cycles * 88 / 1000, eCloud = cycles * 894 / 1000;
+  $("energy").innerHTML = [["Edge AI, 6 frequencies (this node)", 88, "var(--leaf)"], ["Edge AI, 16 frequencies", 138, "var(--warn)"], ["Send raw spectra to cloud over Wi-Fi", 894, "var(--bad)"]]
+    .map(([n, v, c]) => `<div style="font-size:15px">${n} <b style="float:right">${v} mJ / cycle</b></div><div class="bar"><span style="width:${v / 894 * 100}%;background:${c}"></span></div>`).join("")
+    + `<div style="margin-top:10px;font-size:15px">${cycles} cycles so far: <b>${eEdge.toFixed(0)} J</b> on the node instead of ${eCloud.toFixed(0)} J (−${Math.round((1 - 88 / 894) * 100)} %).</div>`;
+  const buf = new DataView(new ArrayBuffer(32));
+  [r.N, r.P, r.K, r.th, ...r.T].forEach((v, j) => buf.setFloat32(j * 4, v, true));
+  buf.setUint16(28, cycles % 65536, true); buf.setUint16(30, 3900 + Math.round(200 * Math.sin(r.i / 24)), true);
+  $("packet").textContent = Array.from(new Uint8Array(buf.buffer), b => b.toString(16).padStart(2, "0")).join(" ");
+  const last24 = hist.slice(-24), mae = last24.reduce((a, h) => a + Math.abs(h.N - field.N), 0) / last24.length;
+  $("figs").innerHTML = [["Soil T at 10 / 30 / 60 cm", r.T.map(t => t.toFixed(1)).join(" / ") + " °C"],
+    ["Nitrogen error, last 24 h", "±" + mae.toFixed(2) + " g/kg"], ["Model on the node", "8.7 kB INT8"],
+    ["Field", `${esc(field.country)}, pH ${field.pH}`]].map(([k, v]) => `<div class="fig"><div class="big">${v}</div><div class="k">${k}</div></div>`).join("");
+  $("headline").textContent = active.salt ? "Salinity above 8 dS/m: nitrogen readings are not reliable"
+    : active.dry ? "Root zone is drying out: irrigation recommended"
+    : `Nitrogen within ±${mae.toFixed(2)} g/kg of the lab value over the last 24 hours`;
+}
+
+function drawProfile(r) {
+  const svg = $("profile"), y = [150, 250, 360], th = [0, 1, 2].map(j => CORE.theta(field.d[j], st.wet, j));
+  const layer = (y0, h, j) => { const w = Math.min(1, th[j] / 0.45);
+    return `<rect x="0" y="${y0}" width="560" height="${h}" fill="rgb(${Math.round(120 - 60 * w)},${Math.round(84 - 40 * w)},${Math.round(56 - 20 * w)})"/>`; };
+  svg.innerHTML = `
+  <rect width="560" height="95" fill="#bcd9ee"/><circle cx="490" cy="38" r="20" fill="#f4c542"/>
+  ${layer(95, 105, 0)}${layer(200, 100, 1)}${layer(300, 120, 2)}
+  <g fill="var(--leaf)">${[60, 120, 380, 440, 500].map(x => `<path d="M${x} 95 q-10 -30 -2 -55 q8 22 2 55 M${x} 95 q12 -26 4 -48 q-10 18 -4 48"/>`).join("")}</g>
+  <rect x="207" y="95" width="16" height="285" rx="5" fill="#8d8d8d"/>
+  <g transform="translate(215 30)"><rect x="-38" y="-4" width="76" height="34" rx="3" fill="#22364d" transform="rotate(-12)"/>
+    <rect x="-6" y="28" width="12" height="40" fill="#777"/><rect x="-34" y="56" width="68" height="26" rx="5" fill="#f2f2f2" stroke="#555"/>
+    <text x="0" y="74" text-anchor="middle" font-size="11" fill="#222">ESP32-C3</text></g>
+  ${y.map((yy, j) => `<circle cx="215" cy="${yy}" r="9" fill="var(--leaf)" stroke="#fff" stroke-width="2"/>
+    <text x="245" y="${yy - 8}" font-size="17" font-weight="700" fill="#fff">${DEPTHS[j]} cm · ${r.T[j].toFixed(1)} °C</text>
+    <text x="245" y="${yy + 14}" font-size="15" fill="#f1e5d4">θ ${th[j].toFixed(3)} · clay ${field.d[j].clay}% · N ${field.d[j].N.toFixed(2)} g/kg</text>`).join("")}
+  <text x="20" y="400" font-size="13" fill="#e9dcc9">Darker soil = wetter. Probe electrodes at three depths.</text>`;
+}
+
+function drawChart(svg, series, o) {
+  const Wd = svg.clientWidth || 500, H = 220, L = 40, R = o.right ? 40 : 12, T = 10, B = 26;
+  const vals = series.flatMap(s => s.k ? hist.map(h => h[s.k]) : [s.v]);
+  let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo) * 0.15 || 0.1; lo = Math.max(0, lo - pad); hi += pad;
+  const x = n => L + (Wd - L - R) * n / 167, yv = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+  const off = 168 - hist.length;
+  let s = "";
+  for (let g = 0; g <= 4; g++) { const v = lo + (hi - lo) * g / 4, yy = yv(v);
+    s += `<line x1="${L}" x2="${Wd - R}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L - 6}" y="${yy + 4}" text-anchor="end" font-size="12" fill="var(--mute)">${v.toFixed(hi < 1 ? 2 : 1)}</text>`; }
+  hist.forEach((h, n) => { if (h.i % 24 === 18) s += `<line x1="${x(n + off)}" x2="${x(n + off)}" y1="${T}" y2="${H - B}" stroke="var(--line)" stroke-dasharray="2 3"/><text x="${x(n + off)}" y="${H - 8}" font-size="12" text-anchor="middle" fill="var(--mute)">${dateOf(h.i).split(",")[0]}</text>`;
+    if (o.irr && h.irr) s += `<text x="${x(n + off)}" y="${T + 12}" font-size="12" text-anchor="middle" fill="var(--water)">irrigated</text>`; });
+  if (o.right) { const tv = hist.map(h => h.T[0]), tl = Math.min(...tv) - 1, th = Math.max(...tv) + 1, ty = v => T + (H - T - B) * (1 - (v - tl) / (th - tl));
+    s += `<polyline fill="none" stroke="var(--warn)" stroke-width="1.5" opacity=".7" points="${hist.map((h, n) => `${x(n + off)},${ty(h.T[0])}`).join(" ")}"/>`;
+    [tl, th].forEach(v => s += `<text x="${Wd - R + 6}" y="${ty(v) + 4}" font-size="12" fill="var(--warn)">${v.toFixed(0)}°</text>`); }
+  series.forEach(se => {
+    if (se.k) {
+      s += `<polyline fill="none" stroke="${se.c}" stroke-width="${se.wide ? 3.5 : se.thin ? 1 : 2}" opacity="${se.thin ? 0.45 : 1}" ${se.dash ? 'stroke-dasharray="5 4"' : ""} points="${hist.map((h, n) => `${x(n + off)},${yv(h[se.k])}`).join(" ")}"/>`;
+      if (se.dots) { const h = hist[hist.length - 1]; s += `<circle cx="${x(167)}" cy="${yv(h[se.k])}" r="4.5" fill="${se.c}"/>`; }
+    } else s += `<line x1="${L}" x2="${Wd - R}" y1="${yv(se.v)}" y2="${yv(se.v)}" stroke="${se.c}" stroke-width="2" stroke-dasharray="5 4"/>`;
+  });
+  svg.setAttribute("viewBox", `0 0 ${Wd} ${H}`); svg.innerHTML = s;
+}
+
+function loop() { clearInterval(timer); if (playing) timer = setInterval(() => step(), 1000 / speed); }
+$("field").addEventListener("change", e => reset(+e.target.value));
+$("play").addEventListener("click", () => { playing = !playing; $("play").textContent = playing ? "Pause" : "Play"; $("play").classList.toggle("on", playing); loop(); });
+$("speed").addEventListener("click", () => { speed = speed === 1 ? 4 : speed === 4 ? 12 : 1; $("speed").textContent = `${speed} h / s`; loop(); });
+$("irrigate").addEventListener("click", () => { st.wet = Math.min(1.05, st.wet + 0.6); st.irr.push(st.i); step(); });
+$("heat").addEventListener("click", e => { st.heat = st.heat ? 0 : 8; e.currentTarget.classList.toggle("on", !!st.heat); e.currentTarget.setAttribute("aria-pressed", !!st.heat); step(); });
+$("ece").addEventListener("input", e => { st.ece = +e.target.value; $("ecev").textContent = st.ece.toFixed(1) + " dS/m"; });
+$("ece").addEventListener("change", () => step());
+const ro = new ResizeObserver(() => hist && hist.length && render()); ro.observe(document.body);
+reset(3);
+$("field").value = 3;
+loop();
+}
+</script>
+</body>
+</html>

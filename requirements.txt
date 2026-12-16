@@ -1,0 +1,12 @@
+numpy
+pandas
+scipy
+scikit-learn
+matplotlib
+torch
+gpytorch
+pvlib
+impedance
+nbformat
+python-docx
+python-pptx

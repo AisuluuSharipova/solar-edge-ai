@@ -1,0 +1,50 @@
+{
+  "Cloud (16 f, Wi-Fi)": {
+    "phases_mJ": {
+      "Boot / wake": 25.623529411764704,
+      "Impedance sweep": 79.66588235294118,
+      "Temperature": 19.54764705882353,
+      "Radio TX": 768.7058823529411
+    },
+    "total_mJ": 893.5429411764705,
+    "active_s": 3.01,
+    "J_per_day": 121.8435585882353,
+    "hours_empty_10mW": 0,
+    "min_soc_10mW": 0.7797808998874295,
+    "min_panel_W": 0.0077315863209415
+  },
+  "Edge (16 f, ESP-NOW)": {
+    "phases_mJ": {
+      "Boot / wake": 25.623529411764704,
+      "Impedance sweep": 79.66588235294118,
+      "Temperature": 19.54764705882353,
+      "INT8 inference": 1.068672,
+      "Radio TX": 11.647058823529413
+    },
+    "total_mJ": 137.55278964705883,
+    "active_s": 1.247512,
+    "J_per_day": 49.28492628254118,
+    "hours_empty_10mW": 0,
+    "min_soc_10mW": 0.998067074962315,
+    "min_panel_W": 0.0021960477180997806
+  },
+  "Edge (6 f, ESP-NOW)": {
+    "phases_mJ": {
+      "Boot / wake": 25.623529411764704,
+      "Impedance sweep": 29.87470588235294,
+      "Temperature": 19.54764705882353,
+      "INT8 inference": 1.068672,
+      "Radio TX": 11.647058823529413
+    },
+    "total_mJ": 87.76161317647059,
+    "active_s": 0.797512,
+    "J_per_day": 44.50916628254118,
+    "hours_empty_10mW": 0,
+    "min_soc_10mW": 0.9984817733608732,
+    "min_panel_W": 0.0018763481274508148
+  },
+  "_pv": {
+    "annual_kWh_per_W": 1.4520957804906611,
+    "dec_Wh_per_day_per_W": 3.233275670434202
+  }
+}

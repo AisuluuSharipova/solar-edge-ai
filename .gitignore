@@ -1,0 +1,30 @@
+# Python environment and IDE
+.venv/
+venv/
+.idea/
+.vscode/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Office lock files
+~$*
+
+# Raw WoSIS downloads (the notebook downloads them again)
+data/raw/wosis/
+
+# Mid-term data and old mid-term outputs (not used by the final version)
+data/processed/soil_impedance_npk.csv
+data/raw/crop_recommendation.csv
+results/colab_run_log.txt
+results/train_log.txt
+results/edge_model_fp32.pt
+results/edge_model_int8.pkl
+
+# Duplicate copies of the report and slides (originals are in report/ and presentation/)
+/Final_Report_Sharipova_SoilEdgeAI.docx
+/Final_Presentation_Sharipova_SoilEdgeAI.pptx
+
+# Secrets, just in case
+.env
+*.env

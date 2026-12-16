@@ -1,0 +1,7 @@
+--- cycle 1 | sample 0 ---
+soil T [C] 10/30/60 cm : 19.8 16.3 15.3  (dataset: [19.8, 16.3, 15.3])
+predicted  N=2.53 g/kg  P2O5=34 mg/kg  K2O=143 mg/kg  moisture=0.208
+true       N=3.89 g/kg  P2O5=37 mg/kg  K2O=128 mg/kg  moisture=0.203
+measure 957 ms | inference 667 ms | packet 32 bytes
+65ff2140f5c30842926b0f436e1a553e00809e410080824100007541bd039b02
+radio: ESP-NOW

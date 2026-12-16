@@ -1,0 +1,51 @@
+{
+  "data": "382 WoSIS profiles from 8 CIS countries -> 3056 samples",
+  "E1 DKL-SVGP R2 (N,P,K,moisture)": [
+    0.645,
+    -0.295,
+    0.796,
+    0.932
+  ],
+  "E1 MLP-INT8 R2": [
+    0.689,
+    -0.284,
+    0.851,
+    0.949
+  ],
+  "E2 hot/saline N R2: DKL / MLP / RF / Ridge / EC-1k": [
+    0.31,
+    0.368,
+    0.286,
+    0.256,
+    -0.297
+  ],
+  "E3 Central Asia N R2: DKL / MLP / RF / Ridge": [
+    0.697,
+    0.712,
+    0.546,
+    0.546
+  ],
+  "uncertainty coverage (+-2 sigma, N)": {
+    "random": 0.795,
+    "shift": 0.71,
+    "region": 0.812
+  },
+  "selected frequencies Hz": [
+    100,
+    2512,
+    6310,
+    39811,
+    63096,
+    100000
+  ],
+  "energy mJ/cycle": {
+    "Cloud (16 f, Wi-Fi)": 894,
+    "Edge (16 f, ESP-NOW)": 138,
+    "Edge (6 f, ESP-NOW)": 88
+  },
+  "min panel W for 24/7 in Bishkek": {
+    "Cloud (16 f, Wi-Fi)": 0.008,
+    "Edge (16 f, ESP-NOW)": 0.002,
+    "Edge (6 f, ESP-NOW)": 0.002
+  }
+}
